@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVANGELISM MOBILIZATION — Order & Payment Verification System</title>
+  <style>
+    :root {
+      --teal: #0b8fa8;
+      --teal-dark: #076b7e;
+      --teal-soft: #e6f6f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --ok: #0f766e;
+      --ok-bg: #ccfbf1;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+      line-height: 1.08;
+    }
+
+    .brand-sub {
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.09em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .device-bar {
+      display: inline-flex;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .device-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .device-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .nav-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-pill.connected .sync-dot {
+      background: #10b981;
+    }
+
+    .sync-pill.connected {
+      color: var(--ok);
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+
+    /* Viewport simulator wrapper for desktop testing of mobile/tablet/desktop */
+    .viewport-shell {
+      flex: 1;
+      width: 100%;
+      padding: 20px 16px 40px;
+      transition: max-width 0.2s ease;
+    }
+
+    .viewport-shell.mode-mobile {
+      max-width: 430px;
+      margin: 14px auto;
+      border: 2px dashed var(--teal);
+      border-radius: 22px;
+      background: #f8fafc;
+    }
+
+    .viewport-shell.mode-tablet {
+      max-width: 820px;
+      margin: 14px auto;
+      border: 2px dashed var(--teal);
+      border-radius: 18px;
+      background: #f8fafc;
+    }
+
+    .viewport-shell.mode-desktop {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gallery-box {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .gallery-main {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-nav.prev { left: 8px; }
+    .gallery-nav.next { right: 8px; }
+
+    .thumbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: #f1f5f9;
+    }
+
+    .thumb.active {
+      border-color: var(--teal);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .price-display {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--teal-dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(11, 143, 168, 0.25);
+      border-color: var(--teal);
+    }
+
+    .btn {
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--teal-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-ok { background: var(--ok); color: #ffffff; }
+    .btn-ok:hover { background: #115e59; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-cat { background: var(--teal-soft); color: var(--teal-dark); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #ffffff;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sheet-grid td[contenteditable="true"] {
+      background: #fffef5;
+      cursor: text;
+    }
+
+    .sheet-grid td[contenteditable="true"]:focus {
+      outline: 2px solid var(--teal);
+      background: #ffffff;
+    }
+
+    .alert-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert-box.show { display: block; }
+    .alert-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #99f6e4; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .alert-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 16px 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .seller-trigger {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      text-decoration: underline;
+    }
+
+    .seller-trigger:hover {
+      color: var(--ink);
+      background: #f1f5f9;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      max-width: 410px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 12px; }
+      .card { padding: 14px; }
+      .gallery-main { height: 205px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand" onclick="switchView('shop')">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-label="EVANGELISM MOBILIZATION Logo">
+          <circle cx="15" cy="18" r="4.6" fill="#0f172a"/>
+          <path d="M5 31 Q15 24 23 28 L10 35 Z" fill="#0f172a"/>
+          <circle cx="30" cy="14" r="5.1" fill="#0f172a"/>
+          <path d="M16 33 Q30 22 40 27 L20 39 Z" fill="#0f172a"/>
+          <circle cx="47" cy="10" r="5.6" fill="#0f172a"/>
+          <path d="M31 36 Q47 21 57 25 L36 44 Z" fill="#0f172a"/>
+          <path d="M23 54 Q42 44 58 23" stroke="#0b8fa8" stroke-width="5.2" fill="none" stroke-linecap="round"/>
+          <polygon points="59,21 48,24 55,31" fill="#0b8fa8"/>
+        </svg>
+        <div>
+          <div class="brand-title">EVANGELISM</div>
+          <div class="brand-sub">MOBILIZATION</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="device-bar" title="Preview layout width">
+          <button type="button" class="device-btn" id="dev-mobile" onclick="setDevicePreview('mobile')">Mobile</button>
+          <button type="button" class="device-btn" id="dev-tablet" onclick="setDevicePreview('tablet')">Tablet</button>
+          <button type="button" class="device-btn active" id="dev-desktop" onclick="setDevicePreview('desktop')">Desktop</button>
+        </div>
+
+        <div class="sync-pill" id="syncStatusPill" title="Google Sheets cloud sync status">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Local Only</span>
+        </div>
+
+        <nav id="mainNav">
+          <button type="button" class="nav-btn active" data-view="shop" onclick="switchView('shop')">Shop &amp; Order</button>
+          <button type="button" class="nav-btn" data-view="orders" onclick="switchView('orders')">My Orders &amp; Status</button>
+          <button type="button" class="nav-btn hidden" id="sellerNavBtn" data-view="seller" onclick="switchView('seller')">Seller Portal</button>
+          <button type="button" class="nav-btn btn-secondary hidden" id="lockSellerBtn" onclick="lockSeller()">Lock Seller</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="viewport-shell mode-desktop" id="viewportShell">
+    <main>
+      <!-- CUSTOMER VIEW 1: SHOP & ORDER -->
+      <section id="view-shop">
+        <div class="card hero-banner">
+          <div>
+            <h1 style="margin:0 0 4px;font-size:1.35rem;">Polo Shirts &amp; Jackets Ordering</h1>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+              Browse multiple item photos, select your color and size, and submit your payment reference number for seller verification.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="refreshOrdersFromCloud()">Refresh Status</button>
+        </div>
+
+        <div class="products-grid" id="productGrid"></div>
+
+        <div class="card" id="checkoutCard" style="margin-top:22px;">
+          <h2 style="margin:0 0 6px;font-size:1.15rem;">Order Details &amp; Payment Reference</h2>
+          <div id="selectionSummary" style="font-weight:800;color:var(--teal-dark);margin-bottom:12px;"></div>
+
+          <form id="orderForm" onsubmit="handleOrderSubmit(event)">
+            <div class="form-grid">
+              <div>
+                <label for="custName">Customer Full Name *</label>
+                <input id="custName" required placeholder="Juan Dela Cruz" />
+              </div>
+              <div>
+                <label for="custEmail">Email Address (for verified payment notice) *</label>
+                <input id="custEmail" type="email" required placeholder="name@example.com" />
+              </div>
+              <div>
+                <label for="custPhone">Contact Number</label>
+                <input id="custPhone" placeholder="09XX XXX XXXX" />
+              </div>
+              <div>
+                <label for="payChannel">Payment Method *</label>
+                <select id="payChannel">
+                  <option value="GCash">GCash</option>
+                  <option value="Maya">Maya</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Remittance / Cash">Remittance / Cash</option>
+                </select>
+              </div>
+              <div>
+                <label for="payRef">Payment Reference Number *</label>
+                <input id="payRef" required placeholder="Enter transaction / reference no." />
+              </div>
+              <div>
+                <label for="orderQty">Quantity *</label>
+                <input id="orderQty" type="number" min="1" value="1" required oninput="updateSelectionSummary()" />
+              </div>
+            </div>
+
+            <div id="orderFeedback" class="alert-box"></div>
+
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
+              <button type="submit" class="btn">Submit Order for Verification</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- CUSTOMER VIEW 2: MY ORDERS & PAYMENT STATUS -->
+      <section id="view-orders" class="hidden">
+        <div class="card">
+          <div class="hero-banner" style="margin-bottom:8px;">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:1.2rem;">My Orders &amp; Payment Status</h2>
+              <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+                Orders stay pending until the seller confirms your payment reference number is valid.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="orderSearchInput" placeholder="Filter by Order ID, Ref No., or Name..." oninput="renderOrders()" style="width:240px;max-width:100%;" />
+              <button type="button" class="btn btn-secondary" onclick="refreshOrdersFromCloud()">Sync Now</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Item</th>
+                  <th>Color / Size / Qty</th>
+                  <th>Total</th>
+                  <th>Payment Reference</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="customerOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELLER PORTAL (ONLY VISIBLE AFTER PASSWORD AUTHENTICATION) -->
+      <section id="view-seller" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 style="margin:0 0 2px;font-size:1.2rem;">Seller Management Portal</h2>
+              <div style="font-size:0.84rem;color:var(--muted);">Verify payments, send email confirmations, edit polo shirts &amp; jackets, and manage Google Sheets.</div>
+            </div>
+            <div class="chip-row" style="margin:0;">
+              <button type="button" class="chip selected" id="stab-verify" onclick="switchSellerTab('verify')">1. Payment Verification</button>
+              <button type="button" class="chip" id="stab-items" onclick="switchSellerTab('items')">2. Polo &amp; Jacket Editor</button>
+              <button type="button" class="chip" id="stab-sheet" onclick="switchSellerTab('sheet')">3. Google Sheets View &amp; Edit</button>
+              <button type="button" class="chip" id="stab-pass" onclick="switchSellerTab('pass')">4. Seller Password</button>
+            </div>
+          </div>
+          <div id="sellerFeedback" class="alert-box"></div>
+        </div>
+
+        <!-- SELLER TAB 1: PAYMENT VERIFICATION & EMAIL -->
+        <div class="card" id="spanel-verify">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+            <div>
+              <h3 style="margin:0 0 3px;">Verify Reference Numbers &amp; Approve Orders</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.86rem;">
+                Check the customer's payment reference number. Approving marks the order verified and sends an email confirmation when Google Apps Script is connected (or opens your mail client as fallback).
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="refreshOrdersFromCloud()">Pull Orders from Sheet</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer &amp; Email</th>
+                  <th>Item</th>
+                  <th>Color / Size / Qty</th>
+                  <th>Total</th>
+                  <th>Payment Ref</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sellerOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SELLER TAB 2: EDIT POLO SHIRTS & JACKETS -->
+        <div class="card hidden" id="spanel-items">
+          <h3 style="margin:0 0 8px;">Polo Shirts &amp; Jackets Catalog Editor</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:0.86rem;">
+            Edit item names, categories, available colors, individual prices per size, and upload or remove multiple product pictures.
+          </p>
+
+          <div class="form-grid">
+            <div>
+              <label for="editorItemSelect">Choose Item</label>
+              <select id="editorItemSelect" onchange="loadEditorItem()"></select>
+            </div>
+            <div>
+              <label for="editorItemName">Item Name</label>
+              <input id="editorItemName" />
+            </div>
+            <div>
+              <label for="editorItemCategory">Category</label>
+              <select id="editorItemCategory">
+                <option value="Polo Shirt">Polo Shirt</option>
+                <option value="Jacket">Jacket</option>
+              </select>
+            </div>
+            <div>
+              <label for="editorItemColors">Colors (comma-separated)</label>
+              <input id="editorItemColors" placeholder="Teal, Black, White, Navy" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Prices per Size (₱)</label>
+            <div class="form-grid" id="editorSizePrices"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label for="editorPhotoFiles">Upload Multiple Pictures for This Item</label>
+            <input id="editorPhotoFiles" type="file" accept="image/*" multiple onchange="handleEditorPhotos(event)" />
+            <div class="thumbs" id="editorPhotoList"></div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn" onclick="saveEditorItem()">Save Item Changes</button>
+            <button type="button" class="btn btn-secondary" onclick="createCatalogItem('Polo Shirt')">+ Add Polo Shirt</button>
+            <button type="button" class="btn btn-secondary" onclick="createCatalogItem('Jacket')">+ Add Jacket</button>
+          </div>
+        </div>
+
+        <!-- SELLER TAB 3: GOOGLE SHEETS VIEW & EDIT -->
+        <div class="card hidden" id="spanel-sheet">
+          <h3 style="margin:0 0 6px;">Google Sheets Live View, Edit &amp; Sync</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:0.86rem;">
+            Edit cells directly in the grid below, add new rows, download CSV for Google Sheets, or connect your Google Apps Script Web App URL so orders sync across all devices and send automatic emails.
+          </p>
+
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label for="appsScriptUrlInput">Google Apps Script Web App URL (ends in /exec)</label>
+              <input id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="saveAppsScriptUrl()">Save Web App URL</button>
+              <button type="button" class="btn btn-ok" onclick="refreshOrdersFromCloud()">Pull from Google Sheet</button>
+              <button type="button" class="btn btn-secondary" onclick="pushGridToGoogleSheet()">Push Edits to Sheet</button>
+              <button type="button" class="btn btn-secondary" onclick="addBlankSheetRow()">+ Add Row</button>
+              <button type="button" class="btn btn-secondary" onclick="exportOrdersCsv()">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="sheet-grid" id="sheetEditorTable"></table>
+          </div>
+        </div>
+
+        <!-- SELLER TAB 4: CHANGE SELLER PASSWORD -->
+        <div class="card hidden" id="spanel-pass">
+          <h3 style="margin:0 0 6px;">Change Seller Password</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:0.86rem;">
+            Change the password required to unlock the Seller Portal.
+          </p>
+          <div class="form-grid" style="max-width:520px;">
+            <div>
+              <label for="newPassInput">New Seller Password (min. 4 characters)</label>
+              <input id="newPassInput" type="password" placeholder="Enter new password" />
+            </div>
+            <div>
+              <label for="confirmPassInput">Confirm New Seller Password</label>
+              <input id="confirmPassInput" type="password" placeholder="Re-enter new password" />
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn" onclick="updateSellerPassword()">Save New Password</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SELLER LOGIN MODAL -->
+  <div class="modal-backdrop" id="sellerLoginModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px;">Seller Sign In</h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:0.86rem;">
+        This area is restricted to authorized sellers. Enter your seller password to continue.
+      </p>
+      <label for="sellerLoginPass">Seller Password</label>
+      <input id="sellerLoginPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')submitSellerLogin()" />
+      <div id="loginErrorMsg" class="alert-box alert-err"></div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeSellerLogin()">Cancel</button>
+        <button type="button" class="btn" onclick="submitSellerLogin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>EVANGELISM MOBILIZATION</strong> &bull; Order &amp; Payment Verification System
+      </div>
+      <button type="button" class="seller-trigger" onclick="openSellerLogin()">Seller Login</button>
+    </div>
+  </footer>
+
+  <script>
+    const SIZES = ["XS", "S", "M", "L", "XL", "2XL"];
+
+    function makePlaceholderSvg(label, sublabel, bg, fg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">` +
+        `<rect width="100%" height="100%" fill="${bg}"/>` +
+        `<text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-size="30" font-weight="800" fill="${fg}">${label}</text>` +
+        `<text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#334155">${sublabel}</text>` +
+        `</svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "polo-classic",
+        name: "Mobilization Polo Shirt",
+        category: "Polo Shirt",
+        colors: ["Teal", "Black", "White", "Navy"],
+        prices: { XS: 280, S: 280, M: 290, L: 300, XL: 310, "2XL": 330 },
+        photos: [
+          makePlaceholderSvg("POLO SHIRT — FRONT", "EVANGELISM MOBILIZATION", "#e6f6f9", "#0b8fa8"),
+          makePlaceholderSvg("POLO SHIRT — BACK", "Collar & Back Print View", "#f1f5f9", "#0f172a"),
+          makePlaceholderSvg("POLO SHIRT — FABRIC", "Breathable Pique Cotton", "#ecfeff", "#076b7e")
+        ]
+      },
+      {
+        id: "jacket-field",
+        name: "Mobilization Field Jacket",
+        category: "Jacket",
+        colors: ["Black", "Teal", "Slate"],
+        prices: { XS: 550, S: 550, M: 570, L: 590, XL: 610, "2XL": 640 },
+        photos: [
+          makePlaceholderSvg("JACKET — FRONT VIEW", "EVANGELISM MOBILIZATION", "#e2e8f0", "#0f172a"),
+          makePlaceholderSvg("JACKET — SIDE / SLEEVE", "Outreach & Travel Jacket", "#e6f6f9", "#076b7e"),
+          makePlaceholderSvg("JACKET — BACK VIEW", "Mobilization Emblem Detail", "#f1f5f9", "#0b8fa8")
+        ]
+      }
+    ];
+
+    const appState = {
+      items: JSON.parse(localStorage.getItem("em_v2_items") || "null") || DEFAULT_ITEMS,
+      orders: JSON.parse(localStorage.getItem("em_v2_orders") || "[]"),
+      sellerPass: localStorage.getItem("em_v2_pass") || "admin123",
+      scriptUrl: localStorage.getItem("em_v2_script_url") || "",
+      sellerAuthenticated: false,
+      selectedItemId: null,
+      selectedColor: null,
+      selectedSize: "M",
+      photoIndexMap: {},
+      deviceMode: "desktop"
+    };
+
+    if (!appState.selectedItemId && appState.items.length > 0) {
+      appState.selectedItemId = appState.items[0].id;
+      appState.selectedColor = appState.items[0].colors[0] || "Standard";
+    }
+
+    let draftPhotos = [];
+
+    function saveState() {
+      localStorage.setItem("em_v2_items", JSON.stringify(appState.items));
+      localStorage.setItem("em_v2_orders", JSON.stringify(appState.orders));
+      localStorage.setItem("em_v2_pass", appState.sellerPass);
+      localStorage.setItem("em_v2_script_url", appState.scriptUrl);
+      updateSyncPill();
+    }
+
+    function updateSyncPill() {
+      const pill = document.getElementById("syncStatusPill");
+      const txt = document.getElementById("syncStatusText");
+      if (appState.scriptUrl && appState.scriptUrl.trim().length > 10) {
+        pill.classList.add("connected");
+        txt.textContent = "Google Sheet Connected";
+      } else {
+        pill.classList.remove("connected");
+        txt.textContent = "Local Browser Storage";
+      }
+    }
+
+    function setDevicePreview(mode) {
+      appState.deviceMode = mode;
+      const shell = document.getElementById("viewportShell");
+      shell.classList.remove("mode-mobile", "mode-tablet", "mode-desktop");
+      shell.classList.add("mode-" + mode);
+      ["mobile", "tablet", "desktop"].forEach(m => {
+        document.getElementById("dev-" + m).classList.toggle("active", m === mode);
+      });
+    }
+
+    function switchView(viewName) {
+      if (viewName === "seller" && !appState.sellerAuthenticated) {
+        openSellerLogin();
+        return;
+      }
+      ["shop", "orders", "seller"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll("#mainNav .nav-btn[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      renderAll();
+    }
+
+    function openSellerLogin() {
+      document.getElementById("sellerLoginPass").value = "";
+      const err = document.getElementById("loginErrorMsg");
+      err.classList.remove("show");
+      err.textContent = "";
+      document.getElementById("sellerLoginModal").classList.add("open");
+      setTimeout(() => document.getElementById("sellerLoginPass").focus(), 40);
+    }
+
+    function closeSellerLogin() {
+      document.getElementById("sellerLoginModal").classList.remove("open");
+    }
+
+    function submitSellerLogin() {
+      const pw = document.getElementById("sellerLoginPass").value;
+      const err = document.getElementById("loginErrorMsg");
+      if (pw === appState.sellerPass) {
+        appState.sellerAuthenticated = true;
+        closeSellerLogin();
+        document.getElementById("sellerNavBtn").classList.remove("hidden");
+        document.getElementById("lockSellerBtn").classList.remove("hidden");
+        switchView("seller");
+      } else {
+        err.textContent = "Incorrect seller password. Please try again.";
+        err.classList.add("show");
+      }
+    }
+
+    function lockSeller() {
+      appState.sellerAuthenticated = false;
+      document.getElementById("sellerNavBtn").classList.add("hidden");
+      document.getElementById("lockSellerBtn").classList.add("hidden");
+      switchView("shop");
+    }
+
+    function switchSellerTab(tabName) {
+      ["verify", "items", "sheet", "pass"].forEach(t => {
+        document.getElementById("stab-" + t).classList.toggle("selected", t === tabName);
+        document.getElementById("spanel-" + t).classList.toggle("hidden", t !== tabName);
+      });
+      if (tabName === "items") loadEditorDropdown();
+      if (tabName === "sheet") renderSheetGrid();
+    }
+
+    function showAlert(elId, type, msg) {
+      const el = document.getElementById(elId);
+      el.className = "alert-box show alert-" + type;
+      el.textContent = msg;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+
+      appState.items.forEach(item => {
+        const photos = item.photos && item.photos.length ? item.photos : [makePlaceholderSvg(item.name, item.category, "#e2e8f0", "#0f172a")];
+        const idx = Math.min(appState.photoIndexMap[item.id] || 0, photos.length - 1);
+        const currentPhoto = photos[idx];
+        const isSelected = appState.selectedItemId === item.id;
+        const activeSize = isSelected ? appState.selectedSize : "M";
+        const unitPrice = Number(item.prices[activeSize] ?? Object.values(item.prices)[0] ?? 0);
+
+        const card = document.createElement("div");
+        card.className = "card product-card";
+        card.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span class="badge badge-cat">${escapeHtml(item.category)}</span>
+              ${isSelected ? '<span class="badge badge-ok">Selected for Order</span>' : ''}
+            </div>
+
+            <div class="gallery-box">
+              <img class="gallery-main" src="${currentPhoto}" alt="${escapeHtml(item.name)}" />
+              ${photos.length > 1 ? `
+                <button type="button" class="gallery-nav prev" onclick="stepPhoto('${item.id}', -1, ${photos.length})">&#8249;</button>
+                <button type="button" class="gallery-nav next" onclick="stepPhoto('${item.id}', 1, ${photos.length})">&#8250;</button>
+              ` : ''}
+            </div>
+
+            <div class="thumbs">
+              ${photos.map((p, i) => `
+                <img class="thumb ${i === idx ? 'active' : ''}" src="${p}" alt="${escapeHtml(item.name)} photo ${i + 1}"
+                     onclick="setPhoto('${item.id}', ${i})" />
+              `).join("")}
+            </div>
+
+            <h3 style="margin:10px 0 4px;font-size:1.08rem;">${escapeHtml(item.name)}</h3>
+            <div class="price-display">₱${unitPrice.toFixed(2)} <span style="font-size:0.8rem;font-weight:600;color:var(--muted);">/ Size ${escapeHtml(activeSize)}</span></div>
+
+            <label style="margin-top:8px;">Color</label>
+            <div class="chip-row">
+              ${item.colors.map(c => `
+                <button type="button" class="chip ${isSelected && appState.selectedColor === c ? 'selected' : ''}"
+                        onclick="pickItemSpec('${item.id}', '${escapeAttr(c)}', null)">${escapeHtml(c)}</button>
+              `).join("")}
+            </div>
+
+            <label>Size &amp; Price</label>
+            <div class="chip-row">
+              ${SIZES.filter(s => item.prices[s] !== undefined).map(s => `
+                <button type="button" class="chip ${isSelected && appState.selectedSize === s ? 'selected' : ''}"
+                        onclick="pickItemSpec('${item.id}', null, '${s}')">${s} — ₱${Number(item.prices[s]).toFixed(0)}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <button type="button" class="btn" style="width:100%;" onclick="selectItemAndScroll('${item.id}')">
+            Order This ${escapeHtml(item.category)}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateSelectionSummary();
+    }
+
+    function setPhoto(itemId, index) {
+      appState.photoIndexMap[itemId] = index;
+      renderProducts();
+    }
+
+    function stepPhoto(itemId, delta, total) {
+      const current = appState.photoIndexMap[itemId] || 0;
+      appState.photoIndexMap[itemId] = (current + delta + total) % total;
+      renderProducts();
+    }
+
+    function pickItemSpec(itemId, color, size) {
+      appState.selectedItemId = itemId;
+      const item = appState.items.find(i => i.id === itemId);
+      if (color) {
+        appState.selectedColor = color;
+      } else if (!appState.selectedColor && item) {
+        appState.selectedColor = item.colors[0] || "Standard";
+      }
+      if (size) {
+        appState.selectedSize = size;
+      }
+      renderProducts();
+    }
+
+    function selectItemAndScroll(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      appState.selectedItemId = item.id;
+      if (!appState.selectedColor || !item.colors.includes(appState.selectedColor)) {
+        appState.selectedColor = item.colors[0] || "Standard";
+      }
+      renderProducts();
+      document.getElementById("checkoutCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateSelectionSummary() {
+      const item = appState.items.find(i => i.id === appState.selectedItemId) || appState.items[0];
+      const qty = Math.max(1, parseInt(document.getElementById("orderQty")?.value || "1", 10));
+      if (!item) return;
+      const color = appState.selectedColor || item.colors[0] || "Standard";
+      const unit = Number(item.prices[appState.selectedSize] ?? Object.values(item.prices)[0] ?? 0);
+      const total = unit * qty;
+      document.getElementById("selectionSummary").textContent =
+        `Selected: ${item.name} (${item.category}) • Color: ${color} • Size: ${appState.selectedSize} • Qty: ${qty} • Total: ₱${total.toFixed(2)}`;
+    }
+
+    async function handleOrderSubmit(event) {
+      event.preventDefault();
+      const item = appState.items.find(i => i.id === appState.selectedItemId) || appState.items[0];
+      if (!item) return;
+
+      const qty = Math.max(1, parseInt(document.getElementById("orderQty").value || "1", 10));
+      const color = appState.selectedColor || item.colors[0] || "Standard";
+      const unit = Number(item.prices[appState.selectedSize] ?? Object.values(item.prices)[0] ?? 0);
+
+      const newOrder = {
+        id: "EM-" + Date.now().toString().slice(-6),
+        createdAt: new Date().toLocaleString(),
+        customerName: document.getElementById("custName").value.trim(),
+        email: document.getElementById("custEmail").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        itemName: item.name,
+        category: item.category,
+        color,
+        size: appState.selectedSize,
+        qty,
+        total: unit * qty,
+        paymentChannel: document.getElementById("payChannel").value,
+        referenceNumber: document.getElementById("payRef").value.trim(),
+        status: "Pending Payment Verification"
+      };
+
+      appState.orders.unshift(newOrder);
+      saveState();
+      renderOrders();
+
+      document.getElementById("orderForm").reset();
+      document.getElementById("orderQty").value = "1";
+      updateSelectionSummary();
+
+      if (appState.scriptUrl) {
+        try {
+          await fetch(appState.scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "create_order", order: newOrder })
+          });
+          showAlert("orderFeedback", "ok", `Order ${newOrder.id} submitted and sent to Google Sheets! Awaiting seller payment verification.`);
+        } catch (err) {
+          showAlert("orderFeedback", "warn", `Order ${newOrder.id} saved locally. Could not reach Google Sheet webhook: ${err.message}`);
+        }
+      } else {
+        showAlert("orderFeedback", "warn", `Order ${newOrder.id} submitted! Please wait for the seller to verify your payment reference (${newOrder.referenceNumber}). Connect a Google Apps Script URL in the Seller Portal to sync across devices.`);
+      }
+    }
+
+    function renderOrders() {
+      const custBody = document.getElementById("customerOrdersBody");
+      const sellBody = document.getElementById("sellerOrdersBody");
+      const query = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = appState.orders.filter(o => {
+        if (!query) return true;
+        return [o.id, o.customerName, o.email, o.itemName, o.referenceNumber, o.status]
+          .some(val => String(val || "").toLowerCase().includes(query));
+      });
+
+      custBody.innerHTML = "";
+      sellBody.innerHTML = "";
+
+      if (!filtered.length) {
+        custBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No orders found.</td></tr>`;
+      } else {
+        filtered.forEach(o => {
+          const verified = o.status === "Verified & Approved";
+          const badge = `<span class="badge ${verified ? 'badge-ok' : 'badge-warn'}">${escapeHtml(o.status)}</span>`;
+          custBody.innerHTML += `
+            <tr>
+              <td><strong>${escapeHtml(o.id)}</strong></td>
+              <td>${escapeHtml(o.createdAt)}</td>
+              <td>${escapeHtml(o.customerName)}</td>
+              <td>${escapeHtml(o.itemName)}</td>
+              <td>${escapeHtml(o.color)} / ${escapeHtml(o.size)} / x${escapeHtml(String(o.qty))}</td>
+              <td><strong>₱${Number(o.total).toFixed(2)}</strong></td>
+              <td>${escapeHtml(o.paymentChannel)}: <strong>${escapeHtml(o.referenceNumber)}</strong></td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        });
+      }
+
+      if (!appState.orders.length) {
+        sellBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">No customer orders yet.</td></tr>`;
+      } else {
+        appState.orders.forEach(o => {
+          const verified = o.status === "Verified & Approved";
+          const badge = `<span class="badge ${verified ? 'badge-ok' : 'badge-warn'}">${escapeHtml(o.status)}</span>`;
+          sellBody.innerHTML += `
+            <tr>
+              <td><strong>${escapeHtml(o.id)}</strong></td>
+              <td>${escapeHtml(o.customerName)}<br><span style="color:var(--muted);font-size:0.78rem;">${escapeHtml(o.email)}</span></td>
+              <td>${escapeHtml(o.itemName)} <span class="badge badge-cat">${escapeHtml(o.category)}</span></td>
+              <td>${escapeHtml(o.color)} / ${escapeHtml(o.size)} / x${escapeHtml(String(o.qty))}</td>
+              <td><strong>₱${Number(o.total).toFixed(2)}</strong></td>
+              <td><strong>${escapeHtml(o.referenceNumber)}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${escapeHtml(o.paymentChannel)}</span></td>
+              <td>${badge}</td>
+              <td>
+                ${verified
+                  ? '<span style="color:var(--ok);font-weight:800;">Verified &amp; Emailed</span>'
+                  : `<button type="button" class="btn btn-ok" onclick="verifyOrderPayment('${escapeAttr(o.id)}')">Verify &amp; Approve</button>`
+                }
+              </td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    async function verifyOrderPayment(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      order.status = "Verified & Approved";
+      saveState();
+      renderOrders();
+      if (!document.getElementById("spanel-sheet").classList.contains("hidden")) {
+        renderSheetGrid();
+      }
+
+      if (appState.scriptUrl) {
+        try {
+          await fetch(appState.scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "verify_order", order })
+          });
+          showAlert("sellerFeedback", "ok", `Order ${order.id} verified & approved! Confirmation email sent to ${order.email} via Google Apps Script.`);
+          return;
+        } catch (err) {
+          showAlert("sellerFeedback", "warn", `Order ${order.id} marked verified locally, but Google Apps Script request had an issue: ${err.message}`);
+        }
+      }
+
+      const subject = encodeURIComponent(`Payment Verified & Order Approved (${order.id}) - EVANGELISM MOBILIZATION`);
+      const body = encodeURIComponent(
+        `Hello ${order.customerName},
+
+Your payment reference (${order.referenceNumber}) has been verified and your order (${order.id}) has pushed through.
+
+Item: ${order.itemName} (${order.color}, Size ${order.size} x ${order.qty})
+Total: PHP ${Number(order.total).toFixed(2)}
+Status: Verified & Approved
+
+Thank you,
+EVANGELISM MOBILIZATION`
+      );
+      window.open(`mailto:${encodeURIComponent(order.email)}?subject=${subject}&body=${body}`, "_blank");
+      showAlert("sellerFeedback", "ok", `Order ${order.id} verified & approved! Opened email draft for ${order.email}.`);
+    }
+
+    // Seller Item Editor
+    function loadEditorDropdown() {
+      const sel = document.getElementById("editorItemSelect");
+      sel.innerHTML = appState.items.map(item =>
+        `<option value="${escapeAttr(item.id)}">${escapeHtml(item.name)} (${escapeHtml(item.category)})</option>`
+      ).join("");
+      if (appState.items.length > 0) {
+        sel.value = appState.selectedItemId || appState.items[0].id;
+        loadEditorItem();
+      }
+    }
+
+    function loadEditorItem() {
+      const id = document.getElementById("editorItemSelect").value;
+      const item = appState.items.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById("editorItemName").value = item.name;
+      document.getElementById("editorItemCategory").value = item.category;
+      document.getElementById("editorItemColors").value = item.colors.join(", ");
+      draftPhotos = [...(item.photos || [])];
+
+      const priceContainer = document.getElementById("editorSizePrices");
+      priceContainer.innerHTML = SIZES.map(sz => `
+        <div>
+          <label for="szPrice_${sz}">Size ${sz} Price (₱)</label>
+          <input type="number" min="0" step="1" id="szPrice_${sz}" value="${Number(item.prices[sz] ?? 300)}" />
+        </div>
+      `).join("");
+
+      renderDraftPhotos();
+    }
+
+    function renderDraftPhotos() {
+      const list = document.getElementById("editorPhotoList");
+      list.innerHTML = draftPhotos.map((src, idx) => `
+        <div style="position:relative;display:inline-block;">
+          <img class="thumb active" src="${src}" alt="Photo ${idx + 1}" />
+          <button type="button" onclick="removeDraftPhoto(${idx})"
+                  title="Remove photo"
+                  style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#dc2626;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function removeDraftPhoto(idx) {
+      if (draftPhotos.length <= 1) {
+        showAlert("sellerFeedback", "warn", "Each item should keep at least one photo.");
+        return;
+      }
+      draftPhotos.splice(idx, 1);
+      renderDraftPhotos();
+    }
+
+    function handleEditorPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          draftPhotos.push(e.target.result);
+          renderDraftPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function saveEditorItem() {
+      const id = document.getElementById("editorItemSelect").value;
+      const item = appState.items.find(i => i.id === id);
+      if (!item) return;
+
+      item.name = document.getElementById("editorItemName").value.trim() || item.name;
+      item.category = document.getElementById("editorItemCategory").value;
+      const colors = document.getElementById("editorItemColors").value
+        .split(",")
+        .map(c => c.trim())
+        .filter(Boolean);
+      item.colors = colors.length ? colors : ["Standard"];
+
+      SIZES.forEach(sz => {
+        const val = parseFloat(document.getElementById("szPrice_" + sz).value);
+        if (!Number.isNaN(val) && val >= 0) {
+          item.prices[sz] = val;
+        }
+      });
+
+      if (draftPhotos.length > 0) {
+        item.photos = [...draftPhotos];
+      }
+
+      appState.selectedItemId = item.id;
+      appState.selectedColor = item.colors[0];
+      saveState();
+      renderProducts();
+      showAlert("sellerFeedback", "ok", `Saved changes to "${item.name}".`);
+    }
+
+    function createCatalogItem(category) {
+      const newId = (category === "Jacket" ? "jacket-" : "polo-") + Date.now().toString().slice(-5);
+      const isJacket = category === "Jacket";
+      const newItem = {
+        id: newId,
+        name: isJacket ? "New Mobilization Jacket" : "New Mobilization Polo Shirt",
+        category,
+        colors: ["Teal", "Black", "White"],
+        prices: isJacket
+          ? { XS: 550, S: 550, M: 570, L: 590, XL: 610, "2XL": 640 }
+          : { XS: 280, S: 280, M: 290, L: 300, XL: 310, "2XL": 330 },
+        photos: [
+          makePlaceholderSvg(category.toUpperCase() + " — VIEW 1", "EVANGELISM MOBILIZATION", "#e6f6f9", "#0b8fa8"),
+          makePlaceholderSvg(category.toUpperCase() + " — VIEW 2", "Upload Your Own Photos", "#f1f5f9", "#0f172a")
+        ]
+      };
+      appState.items.push(newItem);
+      appState.selectedItemId = newId;
+      appState.selectedColor = newItem.colors[0];
+      saveState();
+      loadEditorDropdown();
+      document.getElementById("editorItemSelect").value = newId;
+      loadEditorItem();
+      renderProducts();
+      showAlert("sellerFeedback", "ok", `Added new ${category}: "${newItem.name}".`);
+    }
+
+    // Google Sheets Grid Tab
+    const SHEET_HEADERS = [
+      "Order ID", "Date", "Customer Name", "Email", "Phone",
+      "Item", "Category", "Color", "Size", "Qty", "Total",
+      "Payment Channel", "Reference Number", "Status"
+    ];
+
+    function renderSheetGrid() {
+      document.getElementById("appsScriptUrlInput").value = appState.scriptUrl;
+      const table = document.getElementById("sheetEditorTable");
+
+      let html = "<thead><tr>" + SHEET_HEADERS.map(h => `<th>${escapeHtml(h)}</th>`).join("") + "</tr></thead><tbody>";
+
+      appState.orders.forEach(o => {
+        const rowVals = [
+          o.id, o.createdAt, o.customerName, o.email, o.phone,
+          o.itemName, o.category, o.color, o.size, o.qty, o.total,
+          o.paymentChannel, o.referenceNumber, o.status
+        ];
+        html += "<tr>" + rowVals.map(v => `<td contenteditable="true">${escapeHtml(String(v ?? ""))}</td>`).join("") + "</tr>";
+      });
+
+      if (appState.orders.length === 0) {
+        html += `<tr><td colspan="${SHEET_HEADERS.length}" style="text-align:center;color:var(--muted);padding:16px;">No order rows yet. Click "+ Add Row" or submit a customer order.</td></tr>`;
+      }
+
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    function addBlankSheetRow() {
+      appState.orders.push({
+        id: "EM-" + Date.now().toString().slice(-5),
+        createdAt: new Date().toLocaleString(),
+        customerName: "",
+        email: "",
+        phone: "",
+        itemName: appState.items[0]?.name || "Mobilization Polo Shirt",
+        category: appState.items[0]?.category || "Polo Shirt",
+        color: "Teal",
+        size: "M",
+        qty: 1,
+        total: 290,
+        paymentChannel: "GCash",
+        referenceNumber: "",
+        status: "Pending Payment Verification"
+      });
+      saveState();
+      renderSheetGrid();
+      renderOrders();
+    }
+
+    function readEditedGridOrders() {
+      const tbodyRows = Array.from(document.querySelectorAll("#sheetEditorTable tbody tr"));
+      const parsed = [];
+      tbodyRows.forEach(tr => {
+        const cells = Array.from(tr.children).map(td => td.textContent.trim());
+        if (cells.length >= 14 && (cells[0] || cells[2] || cells[12])) {
+          parsed.push({
+            id: cells[0] || ("EM-" + Date.now().toString().slice(-5)),
+            createdAt: cells[1] || new Date().toLocaleString(),
+            customerName: cells[2] || "",
+            email: cells[3] || "",
+            phone: cells[4] || "",
+            itemName: cells[5] || "",
+            category: cells[6] || "",
+            color: cells[7] || "",
+            size: cells[8] || "",
+            qty: Number(cells[9] || 1),
+            total: Number(cells[10] || 0),
+            paymentChannel: cells[11] || "",
+            referenceNumber: cells[12] || "",
+            status: cells[13] || "Pending Payment Verification"
+          });
+        }
+      });
+      return parsed;
+    }
+
+    function saveAppsScriptUrl() {
+      appState.scriptUrl = document.getElementById("appsScriptUrlInput").value.trim();
+      saveState();
+      showAlert("sellerFeedback", "ok", "Google Apps Script Web App URL saved.");
+    }
+
+    async function pushGridToGoogleSheet() {
+      const updatedOrders = readEditedGridOrders();
+      appState.orders = updatedOrders;
+      saveState();
+      renderOrders();
+
+      if (!appState.scriptUrl) {
+        showAlert("sellerFeedback", "warn", "Saved grid edits locally. Paste a Google Apps Script /exec URL to push to Google Sheets.");
+        return;
+      }
+
+      const rows = [
+        SHEET_HEADERS,
+        ...updatedOrders.map(o => [
+          o.id, o.createdAt, o.customerName, o.email, o.phone,
+          o.itemName, o.category, o.color, o.size, o.qty, o.total,
+          o.paymentChannel, o.referenceNumber, o.status
+        ])
+      ];
+
+      try {
+        await fetch(appState.scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "sync_sheet_rows", rows })
+        });
+        showAlert("sellerFeedback", "ok", "Pushed all grid rows to Google Sheets.");
+      } catch (err) {
+        showAlert("sellerFeedback", "err", "Failed to push to Google Sheet: " + err.message);
+      }
+    }
+
+    async function refreshOrdersFromCloud() {
+      if (!appState.scriptUrl) {
+        renderOrders();
+        showAlert("orderFeedback", "warn", "Showing orders stored on this device. Connect a Google Apps Script URL in the Seller Portal to sync across devices.");
+        return;
+      }
+
+      try {
+        const res = await fetch(appState.scriptUrl);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.orders)) {
+          appState.orders = data.orders.map(r => ({
+            id: r[0] || "",
+            createdAt: r[1] || "",
+            customerName: r[2] || "",
+            email: r[3] || "",
+            phone: r[4] || "",
+            itemName: r[5] || "",
+            category: r[6] || "",
+            color: r[7] || "",
+            size: r[8] || "",
+            qty: Number(r[9] || 1),
+            total: Number(r[10] || 0),
+            paymentChannel: r[11] || "",
+            referenceNumber: r[12] || "",
+            status: r[13] || "Pending Payment Verification"
+          })).filter(o => o.id);
+          saveState();
+          renderOrders();
+          if (!document.getElementById("spanel-sheet").classList.contains("hidden")) {
+            renderSheetGrid();
+          }
+          showAlert("orderFeedback", "ok", "Synced latest orders & payment statuses from Google Sheets.");
+        }
+      } catch (err) {
+        showAlert("orderFeedback", "err", "Could not sync from Google Sheets: " + err.message);
+      }
+    }
+
+    function exportOrdersCsv() {
+      const currentOrders = readEditedGridOrders().length ? readEditedGridOrders() : appState.orders;
+      const lines = [SHEET_HEADERS.join(",")];
+      currentOrders.forEach(o => {
+        const row = [
+          o.id, o.createdAt, o.customerName, o.email, o.phone,
+          o.itemName, o.category, o.color, o.size, o.qty, o.total,
+          o.paymentChannel, o.referenceNumber, o.status
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(","));
+      });
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "evangelism-mobilization-orders.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateSellerPassword() {
+      const p1 = document.getElementById("newPassInput").value;
+      const p2 = document.getElementById("confirmPassInput").value;
+      if (!p1 || p1.length < 4) {
+        showAlert("sellerFeedback", "err", "New seller password must be at least 4 characters.");
+        return;
+      }
+      if (p1 !== p2) {
+        showAlert("sellerFeedback", "err", "New password and confirmation do not match.");
+        return;
+      }
+      appState.sellerPass = p1;
+      saveState();
+      document.getElementById("newPassInput").value = "";
+      document.getElementById("confirmPassInput").value = "";
+      showAlert("sellerFeedback", "ok", "Seller password updated successfully.");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\'").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      updateSyncPill();
+      renderProducts();
+      renderOrders();
+      if (appState.sellerAuthenticated && !document.getElementById("spanel-sheet").classList.contains("hidden")) {
+        renderSheetGrid();
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
